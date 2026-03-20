@@ -33,6 +33,16 @@ yarn-error.*
 # local env files
 .env*.local
 
+# Sensitive environment files
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Local setup docs not intended for public repo
+INSTALACAO.md
+COMO_RODAR.txt
+
 # typescript
 *.tsbuildinfo
 

@@ -1,0 +1,40 @@
+# Docker Compose - Orquestra múltiplos containers Docker
+# Este arquivo configura o banco de dados MySQL em um container
+
+version: '3.8'
+
+services:
+  # Serviço do banco de dados MySQL
+  mysql:
+    image: mysql:8.0 # Imagem oficial do MySQL versão 8.0
+    container_name: nubank_mysql # Nome do container
+    restart: always # Reinicia automaticamente se cair
+
+    # Variáveis de ambiente - Configurações do MySQL
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD} # Defina via ambiente local (.env não versionado)
+      MYSQL_DATABASE: nubank_db # Nome do banco de dados que será criado
+      MYSQL_USER: nubank_user # Usuário customizado
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD} # Defina via ambiente local (.env não versionado)
+
+    # Mapeamento de portas - HOST:CONTAINER
+    ports:
+      - "3306:3306" # Porta 3306 do host conecta na 3306 do container
+
+    # Volume - Persiste os dados mesmo se o container for removido
+    volumes:
+      - mysql_data:/var/lib/mysql # Dados do MySQL salvos em volume
+
+    # Configurações adicionais do MySQL
+    command: --default-authentication-plugin=mysql_native_password
+
+    # Health check - Verifica se o MySQL está funcionando
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+# Definição dos volumes
+volumes:
+  mysql_data:
+    driver: local # Volume local no host

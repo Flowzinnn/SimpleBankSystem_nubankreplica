@@ -1,0 +1,51 @@
+// Prisma Schema - Define a estrutura do banco de dados
+
+// Configuração do gerador - Gera o Prisma Client para usar no código
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Configuração da conexão com o banco de dados
+datasource db {
+  provider = "mysql" // Tipo do banco: MySQL
+  url      = env("DATABASE_URL") // URL vem do arquivo .env
+}
+
+// ==================== MODEL USER (USUÁRIO) ====================
+// Representa um usuário do banco (cliente)
+model User {
+  id        Int      @id @default(autoincrement()) // ID único, auto incrementa
+  nome      String   // Nome completo do usuário
+  cpf       String   @unique // CPF único (não pode repetir)
+  email     String   @unique // Email único
+  senha     String   // Senha criptografada
+  saldo     Decimal  @default(0) @db.Decimal(10, 2) // Saldo com 2 casas decimais
+  createdAt DateTime @default(now()) // Data de criação da conta
+  updatedAt DateTime @updatedAt // Atualiza automaticamente
+
+  // Relacionamentos - Um usuário pode ter várias transações
+  transacoesEnviadas  Transaction[] @relation("Remetente") // Transações que enviou
+  transacoesRecebidas Transaction[] @relation("Destinatario") // Transações que recebeu
+
+  @@map("users") // Nome da tabela no banco de dados
+}
+
+// ==================== MODEL TRANSACTION (TRANSAÇÃO) ====================
+// Representa uma transferência entre usuários
+model Transaction {
+  id             Int      @id @default(autoincrement()) // ID único
+  valor          Decimal  @db.Decimal(10, 2) // Valor da transação
+  tipo           String   // Tipo: "transferencia", "pix", "deposito"
+  descricao      String?  // Descrição opcional
+  dataHora       DateTime @default(now()) // Data e hora da transação
+
+  // Relacionamento com remetente (quem enviou)
+  remetenteId    Int
+  remetente      User     @relation("Remetente", fields: [remetenteId], references: [id])
+
+  // Relacionamento com destinatário (quem recebeu)
+  destinatarioId Int
+  destinatario   User     @relation("Destinatario", fields: [destinatarioId], references: [id])
+
+  @@map("transactions") // Nome da tabela no banco de dados
+}
